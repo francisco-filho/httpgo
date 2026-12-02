@@ -324,6 +324,24 @@ entra como string. Os nomes são reservados: `--var newDate=...`, captura ou
 [funções embutidas](docs/subset.md#funcoes-embutidas) e o
 [cenário versionado](testdata/scenarios/scenario_functions_generated.httpgo).
 
+### Identificadores do cenário (extensão HTTPGo)
+
+Use `{{getFilename}}` e `{{getFilepath}}` sem `--var` para identificar os steps
+pelo nome do arquivo e pelo caminho relativo ao diretório corrente da CLI. Ambos
+são strings, sem a última extensão, e permanecem iguais durante o cenário.
+
+Copie o [cenário de exemplo](testdata/scenarios/scenario_file_metadata.httpgo)
+para `tests/clientes/criar.httpgo` e `tests/pedidos/criar.httpgo`. Com o dummy
+rodando, execute da raiz do projeto:
+
+```sh
+httpgo test tests/
+```
+
+Os dois arquivos enviam `X-Cenario: criar`; `X-Cenario-Caminho` distingue
+`tests/clientes/criar` de `tests/pedidos/criar`. Consulte as
+[regras de interpolação, reserva e erros](docs/subset.md#identificadores-do-cenario).
+
 ### Valores próprios no cenário
 
 `[Options]` permite atribuir literais antes da própria URL, headers e body:

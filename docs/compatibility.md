@@ -1,4 +1,14 @@
-# Matriz de compatibilidade — US-01 a US-17, US-20 a US-36, US-38, US-41 a US-45
+# Matriz de compatibilidade — US-01 a US-17, US-20 a US-36, US-38, US-41 a US-45, US-47
+
+<a id="identificadores-do-cenario-httpgo"></a>
+
+## Identificadores do cenário — extensão HTTPGo (US-47 / issue #102)
+
+`{{getFilename}}` e `{{getFilepath}}` são identificadores estáveis por arquivo,
+sem relação com as funções geradoras `{{newDate}}` e `{{newUuid}}`. HTTPGo os
+fornece sem configuração inicial. Não fazem parte do subconjunto compartilhado
+com Hurl 8.0.0 nem do corpus diferencial. Consulte o
+[contrato e exemplo](subset.md#identificadores-do-cenario).
 
 ## Funções embutidas — US-45 / issue #98
 

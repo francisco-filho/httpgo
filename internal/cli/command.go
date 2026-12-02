@@ -473,11 +473,16 @@ Funções embutidas {{newDate}} (data/hora local RFC 3339) e {{newUuid}} (UUID v
 geram valor novo a cada ocorrência, sem cache. Os nomes são reservados: declará-los
 como variável ou captura é erro 2 antes de qualquer envio.
 
+Extensão HTTPGo: {{getFilename}} e {{getFilepath}} retornam o nome e o caminho
+relativo ao diretório corrente, sem a última extensão. São strings reservadas,
+estáveis por cenário. Usar {{getFilepath}} sem caminho relativo é erro 2.
+
 Documentação: README.md e docs/subset.md em
   https://github.com/francisco-filho/httpgo
 
 Exemplos:
   httpgo test health.httpgo
+  httpgo test tests/
   httpgo test tests/ --env local
   httpgo test tests/profile.httpgo --env-file .env.local
   httpgo test tests/ --output junit --output-file target/results.xml
