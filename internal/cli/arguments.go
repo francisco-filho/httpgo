@@ -212,8 +212,8 @@ type sessionRenderer struct {
 	protection *executionProtection
 }
 
-func (r sessionRenderer) NewSession() template.Session {
-	session := r.context.NewSession()
+func (r sessionRenderer) NewFileSession(file template.FileMetadata) template.Session {
+	session := r.context.NewFileSession(file)
 	r.protection.remember(session.ProtectionValues())
 	return invocationSession{Session: session, protection: r.protection}
 }

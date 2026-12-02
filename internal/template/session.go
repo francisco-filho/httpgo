@@ -6,6 +6,13 @@ import (
 	"strings"
 )
 
+// FileMetadata carries the immutable identifiers for one scenario execution.
+// An unavailable relative path has no absolute fallback.
+type FileMetadata struct {
+	Filename, Filepath string
+	HasFilepath        bool
+}
+
 // Session owns response-derived JSON values for exactly one execution.
 type Session interface {
 	Render(string) (Text, error)
@@ -38,20 +45,24 @@ func (e *ConflictError) Error() string {
 	return "nome de captura inválido, repetido ou em conflito ancestral/descendente"
 }
 
-// ReservedError identifies a capture using a reserved built-in function name.
-type ReservedError struct{ Index int }
-
-func (e *ReservedError) Error() string {
-	return "nome de captura reservado para função embutida (newDate, newUuid)"
+// ReservedError identifies a capture using a reserved built-in name.
+type ReservedError struct {
+	Index  int
+	detail string
 }
+
+func (e *ReservedError) Error() string { return e.detail }
+
 func NamesConflict(a, b string) bool {
 	return a == b || strings.HasPrefix(a, b+".") || strings.HasPrefix(b, a+".")
 }
 
-// NewSession shares immutable initial values and the function clock; secret
-// declarations are session-local.
-func (c *Context) NewSession() Session {
-	return &Context{values: c.values, secrets: maps.Clone(c.secrets), captures: make(map[string]variable), protected: append([]string(nil), c.protected...), now: c.now}
+func (c *Context) NewSession() Session { return c.NewFileSession(FileMetadata{}) }
+
+// NewFileSession shares immutable initial values and the function clock; secret
+// declarations, captures and metadata are scoped to the file execution.
+func (c *Context) NewFileSession(file FileMetadata) Session {
+	return &Context{values: c.values, secrets: maps.Clone(c.secrets), captures: make(map[string]variable), protected: append([]string(nil), c.protected...), now: c.now, file: file}
 }
 func (c *Context) lookup(name string) (variable, bool) {
 	if v, ok := c.captures[name]; ok {
@@ -102,8 +113,8 @@ func (c *Context) captureValues(batch []Capture) ([]variable, error) {
 		if !ValidName(capture.Name) {
 			return nil, &ConflictError{Index: i}
 		}
-		if ReservedFunction(capture.Name) {
-			return nil, &ReservedError{Index: i}
+		if detail := ReservedNameDetail(capture.Name); detail != "" {
+			return nil, &ReservedError{Index: i, detail: detail}
 		}
 		for existing := range c.values {
 			if capture.Name != existing && NamesConflict(capture.Name, existing) {
@@ -158,7 +169,7 @@ func (c *Context) Stage(batch []Capture) (Session, error) {
 	for i, capture := range batch {
 		captures[capture.Name] = values[i]
 	}
-	return &provisional{Session: c, view: &Context{values: c.values, captures: captures, secrets: c.secrets, now: c.now}}, nil
+	return &provisional{Session: c, view: &Context{values: c.values, captures: captures, secrets: c.secrets, now: c.now, file: c.file}}, nil
 }
 
 // Publish confirms a complete validated batch atomically.

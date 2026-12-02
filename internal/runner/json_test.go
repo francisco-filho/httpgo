@@ -13,8 +13,8 @@ import (
 
 type invalidJSONRenderer struct{ *template.Context }
 
-func (r invalidJSONRenderer) NewSession() template.Session {
-	return invalidJSONRenderer{r.Context.NewSession().(*template.Context)}
+func (r invalidJSONRenderer) NewFileSession(file template.FileMetadata) template.Session {
+	return invalidJSONRenderer{r.Context.NewFileSession(file).(*template.Context)}
 }
 
 func (r invalidJSONRenderer) RenderJSON([]byte) ([]byte, error) {

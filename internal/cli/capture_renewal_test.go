@@ -18,7 +18,7 @@ func TestInvocationProvisionalProtectionAndResolution(t *testing.T) {
 	c, _ := template.New([]string{"token=old-private"}, []string{"token"})
 	protection := &executionProtection{initial: func(s string) string { return s }}
 	renderer := sessionRenderer{c, protection}
-	session := renderer.NewSession()
+	session := renderer.NewFileSession(template.FileMetadata{})
 	for _, valid := range []bool{false, true} {
 		batch := []template.Capture{{Name: "token", Value: json.RawMessage(`"new-private"`)}, {Name: "fresh", Value: json.RawMessage(`42`)}}
 		if !valid {
@@ -49,7 +49,7 @@ func TestInvocationProvisionalProtectionAndResolution(t *testing.T) {
 			t.Fatalf("lost protection %q", secret)
 		}
 	}
-	fresh := renderer.NewSession()
+	fresh := renderer.NewFileSession(template.FileMetadata{})
 	value, _ := fresh.Render("{{token}}")
 	if value.Value != "old-private" || fresh.IsSecret("fresh") {
 		t.Fatal("file session shared resolution/declarations")

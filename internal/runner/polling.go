@@ -27,19 +27,17 @@ func waitInterval(ctx context.Context, interval time.Duration) error {
 }
 
 // reservedDeclaration reports the first capture or [Options] variable that uses
-// an exact built-in function name, before any entry is prepared or executed.
-func reservedDeclaration(scenario parser.Scenario) *parser.Position {
+// an exact built-in name, before any entry is prepared or executed.
+func reservedDeclaration(scenario parser.Scenario) *RenderError {
 	for _, entry := range scenario.Entries {
 		for _, capture := range entry.Captures {
-			if template.ReservedFunction(capture.Name) {
-				pos := capture.Position
-				return &pos
+			if detail := template.ReservedNameDetail(capture.Name); detail != "" {
+				return &RenderError{Position: capture.Position, Detail: detail}
 			}
 		}
 		for _, declaration := range entry.Options.Variables {
-			if template.ReservedFunction(declaration.Name) {
-				pos := declaration.Position
-				return &pos
+			if detail := template.ReservedNameDetail(declaration.Name); detail != "" {
+				return &RenderError{Position: declaration.Position, Detail: detail}
 			}
 		}
 	}
@@ -48,12 +46,10 @@ func reservedDeclaration(scenario parser.Scenario) *parser.Position {
 
 func (r *Runner) RunWithOptions(ctx context.Context, scenario parser.Scenario, options Options) Result {
 	result := Result{Summary: Summary{Total: len(scenario.Entries), NotStarted: len(scenario.Entries)}}
-	session := r.renderer.NewSession()
+	session := r.renderer.NewFileSession(options.File)
 	protectScenario(session, scenario)
-	// Reserved function names are rejected before any entry, so no request is
-	// ever sent with a declaration that could never be resolved.
-	if reserved := reservedDeclaration(scenario); reserved != nil {
-		failure := &RenderError{Position: *reserved, Detail: template.ReservedDetail}
+	if failure := reservedDeclaration(scenario); failure != nil {
+		failure.Position.File = session.Sanitize(failure.Position.File)
 		result.Err, result.ErrorPosition = failure, failure.Position
 		return result
 	}
@@ -126,7 +122,7 @@ func (r *Runner) runEntry(ctx context.Context, scenario parser.Scenario, entry p
 				if reserved.Index >= 0 && reserved.Index < len(positions) {
 					pos = positions[reserved.Index]
 				}
-				detail = template.ReservedDetail
+				detail = reserved.Error()
 			}
 			pos.File = session.Sanitize(pos.File)
 			failure := &RenderError{Position: pos, Detail: detail, cause: err}

@@ -14,7 +14,9 @@ import (
 
 type observedHeaderSession struct{ session template.Session }
 
-func (r observedHeaderSession) NewSession() template.Session { return r.session }
+func (r observedHeaderSession) NewFileSession(template.FileMetadata) template.Session {
+	return r.session
+}
 
 func TestHeaderCaptureFailuresNeverPublish(t *testing.T) {
 	for _, mode := range []string{"status", "assertion", "JSON evaluation", "transport", "mixed", "collision"} {

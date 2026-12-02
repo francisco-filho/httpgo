@@ -107,7 +107,7 @@ type Result struct {
 
 // Renderer creates an isolated session for each Run.
 type Renderer interface {
-	NewSession() template.Session
+	NewFileSession(template.FileMetadata) template.Session
 }
 
 type RenderError struct {
@@ -152,7 +152,8 @@ func NewWithRenderer(executor HTTPExecutor, renderer Renderer, report func(Entry
 
 // Options applies to one execution only. The zero value preserves external bytes.
 type Options struct {
-	Timeout          time.Duration // Zero preserves the default ten-second transport policy.
+	File             template.FileMetadata // Identifiers from discovery, not display names.
+	Timeout          time.Duration         // Zero preserves the default ten-second transport policy.
 	RenderFiles      bool
 	RenderAsserts    bool // Used by suite loading to select the matching parser profile.
 	DiagnosticBodies bool // Retain final bodies transiently to prepare safe failure previews.
