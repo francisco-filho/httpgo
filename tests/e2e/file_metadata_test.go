@@ -115,5 +115,5 @@ func TestFileMetadataHelpAndDocs(t *testing.T) {
 		}
 	}
 	assertDocumentContains(t, "docs/subset.md", "{{getFilename}}", "{{getFilepath}}", "extensão HTTPGo", "sem a última extensão", "--render-files", "--render-asserts", "antes de enviar", "sem percent-encoding implícito")
-	assertDocumentContains(t, "docs/compatibility.md", "{{getFilename}}", "{{getFilepath}}", "Não fazem parte do subconjunto compartilhado com Hurl 8.0.0 nem do corpus diferencial")
+	assertDocumentContains(t, "docs/compatibility.md", "{{getFilename}}", "{{getFilepath}}", "Não fazem parte do subconjunto compartilhado com Hurl nem do corpus diferencial")
 }

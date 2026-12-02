@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -23,7 +24,40 @@ import (
 	"time"
 )
 
-const hurlVersion = "8.0.0"
+const hurlVersionSeries = "8.x.x"
+
+var stableHurl8 = regexp.MustCompile(`^8\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`)
+
+func supportedHurlVersion(output string) string {
+	fields := strings.Fields(output)
+	if len(fields) < 2 || fields[0] != "hurl" || !stableHurl8.MatchString(fields[1]) {
+		return ""
+	}
+	return fields[1]
+}
+
+func TestSupportedHurlVersion(t *testing.T) {
+	for _, tc := range []struct {
+		output string
+		want   string
+	}{
+		{"hurl 8.0.0", "8.0.0"},
+		{"hurl 8.0.1 (x86_64-linux) libcurl/8.18.0\nFeatures: test", "8.0.1"},
+		{"hurl 8.12.34", "8.12.34"},
+		{"hurl 7.9.9", ""},
+		{"hurl 9.0.0", ""},
+		{"hurl 8.0.0-rc.1", ""},
+		{"hurl 8.01.0", ""},
+		{"hurl 8.1", ""},
+		{"hurl", ""},
+		{"other 8.0.1", ""},
+		{"", ""},
+	} {
+		if got := supportedHurlVersion(tc.output); got != tc.want {
+			t.Errorf("supportedHurlVersion(%q) = %q, want %q", tc.output, got, tc.want)
+		}
+	}
+}
 
 var updateCompatibility = flag.Bool("update", false, "update compatibility observations; review contract changes")
 
@@ -138,12 +172,14 @@ func TestCompatibility(t *testing.T) {
 	defer cancel()
 	version, err := exec.CommandContext(ctx, "hurl", "--version").Output()
 	if err != nil {
-		t.Fatalf("Hurl %s is required, without silent skip: %v", hurlVersion, err)
+		t.Fatalf("Hurl %s is required, without silent skip: %v", hurlVersionSeries, err)
 	}
-	fields := strings.Fields(string(version))
-	if len(fields) < 2 || fields[0] != "hurl" || fields[1] != hurlVersion {
-		t.Fatalf("require Hurl %s, got %q", hurlVersion, version)
+	hurlVersion := supportedHurlVersion(string(version))
+	if hurlVersion == "" {
+		t.Fatalf("require Hurl %s, got %q", hurlVersionSeries, version)
 	}
+	versionLine, _, _ := strings.Cut(string(version), "\n")
+	t.Log(versionLine)
 	files, err := filepath.Glob("../../testdata/compatibility/*.hurl")
 	if err != nil || len(files) == 0 {
 		t.Fatalf("corpus=%v,err=%v", files, err)
