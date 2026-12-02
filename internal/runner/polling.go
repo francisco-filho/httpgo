@@ -158,11 +158,16 @@ func (r *Runner) pollEntry(ctx context.Context, scenario parser.Scenario, entry 
 		return attemptlessResult(session, entry, Result{Err: err, ErrorPosition: entry.Position})
 	}
 	prepared, failure := prepareEntry(session, entry)
+	if failure == nil && !options.File.HasFilepath {
+		failure = checkResponseFilepath(entry)
+	}
 	// Cancellation during preparation is terminal, not a render failure.
 	if err := ctx.Err(); err != nil {
 		return attemptlessResult(session, entry, Result{Err: err, ErrorPosition: entry.Position})
 	}
 	if failure != nil {
+		failure.Position.File = session.Sanitize(failure.Position.File)
+		failure.Detail = session.Sanitize(failure.Detail)
 		current := Result{Err: failure, ErrorPosition: failure.Position, Entries: []EntryResult{{Entry: safeEntry(session, entry), Outcome: RenderFailed, DisplayURL: "[URL não renderizada]"}}}
 		return attemptlessResult(session, entry, current)
 	}

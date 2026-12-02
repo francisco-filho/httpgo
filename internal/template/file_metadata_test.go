@@ -30,3 +30,20 @@ func TestFileMetadataNamesAreReservedExactly(t *testing.T) {
 		t.Fatalf("Render = %+v, %v", got, err)
 	}
 }
+
+func TestUnavailableFilepathInJSONReportsPlaceholderOffset(t *testing.T) {
+	c, err := New(nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := c.NewFileSession(FileMetadata{Filename: "123"})
+	got, err := s.RenderJSON([]byte(`{{getFilename}}`))
+	if err != nil || string(got) != `"123"` {
+		t.Fatalf("name JSON=%q err=%v", got, err)
+	}
+	body, err := s.RenderJSON([]byte(`[{{getFilename}},"prefix-{{getFilepath}}"]`))
+	var located *Error
+	if body != nil || !errors.As(err, &located) || located.Offset != 25 || located.Detail != FilepathUnavailable {
+		t.Fatalf("body=%q err=%v location=%+v", body, err, located)
+	}
+}

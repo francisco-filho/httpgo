@@ -27,7 +27,7 @@ func TestBindFilterOperands(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !plan.HasProtectedReference(func(name string) bool { return name == "v" }) || plan.HasProtectedReference(func(string) bool { return false }) {
+			if !plan.HasReference(func(name string) bool { return name == "v" }) || plan.HasReference(func(string) bool { return false }) {
 				t.Fatal("lost source provenance")
 			}
 			bound, err := plan.Bind(func(s string, complete bool) (any, error) {
@@ -39,7 +39,7 @@ func TestBindFilterOperands(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if bound.HasProtectedReference(func(string) bool { return true }) {
+			if bound.HasReference(func(string) bool { return true }) {
 				t.Fatal("bound plan retained operational references")
 			}
 			value, present, err := bound.Select([]byte(`[{"v":` + tc.actual + `,"id":"selected"},{"v":"other","id":"wrong"}]`))

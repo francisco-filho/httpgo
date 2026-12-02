@@ -52,7 +52,7 @@ func newAttemptBodies(data *HTTPDiagnostics, session template.Session, entry par
 		result.data = *data
 	}
 	for index, capture := range entry.Captures {
-		if session.IsSecret(capture.Name) || capture.Path.HasProtectedReference(session.IsSecret) {
+		if session.IsSecret(capture.Name) || capture.Path.HasReference(session.IsSecret) {
 			result.pending[index] = true
 		}
 	}
