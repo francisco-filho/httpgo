@@ -1,4 +1,70 @@
-# Subconjunto suportado e extensões — US-01 a US-17, US-20 a US-36, US-38, US-41 a US-46
+# Subconjunto suportado e extensões — US-01 a US-17, US-20 a US-36, US-38, US-41 a US-45, US-47
+
+<a id="identificadores-do-cenario"></a>
+
+## Identificadores do cenário — extensão HTTPGo (US-47 / issue #102)
+
+| Placeholder | Valor |
+|---|---|
+| `{{getFilename}}` | Apenas o nome do arquivo, sem a última extensão. |
+| `{{getFilepath}}` | Caminho normalizado relativo ao diretório corrente da CLI, com `/` como separador e sem a última extensão do nome do arquivo. |
+
+`criar.v2.httpgo` vira `criar.v2`; um nome sem extensão é preservado. Da mesma
+origem, descoberta por diretório e seleção explícita por caminho absoluto ou
+relativo produzem os mesmos valores. O caminho pode começar com `../` quando o
+arquivo fica fora do diretório corrente. Os valores estão disponíveis desde o
+primeiro step e não mudam entre steps ou tentativas de polling do mesmo arquivo.
+
+Salve o exemplo abaixo como `tests/clientes/criar.httpgo` e
+`tests/pedidos/criar.httpgo` (ou copie o
+[cenário versionado](../testdata/scenarios/scenario_file_metadata.httpgo)):
+
+```hurl
+GET http://localhost:8080/health
+X-Cenario: {{getFilename}}
+X-Cenario-Caminho: {{getFilepath}}
+HTTP 200
+
+GET http://localhost:8080/health
+X-Cenario: {{getFilename}}
+X-Cenario-Caminho: {{getFilepath}}
+HTTP 200
+```
+
+```sh
+httpgo test tests/
+```
+
+Execute da raiz do projeto, com um servidor que responda `200` em `/health`.
+Ambos os arquivos enviam `X-Cenario: criar` nos dois steps. Em cada arquivo,
+`X-Cenario-Caminho` é constante: `tests/clientes/criar` ou
+`tests/pedidos/criar`, respectivamente. A execução termina com código **0**.
+
+Os valores são strings em todos os contextos que já aceitam interpolação:
+URLs, valores de headers, JSON inline, campos textuais de multipart, corpos JSON
+externos com `--render-files` e operandos suportados de assertions/capturas
+com `--render-asserts`. Em JSON, um placeholder pode ocupar a posição de valor
+completo sem aspas ou ser interpolado dentro de uma string com escape JSON.
+URLs e headers passam pelas validações normais, sem percent-encoding implícito.
+Sem as flags, permanecem as regras existentes de literalidade ou rejeição.
+
+Os nomes exatos são reservados e sensíveis a maiúsculas/minúsculas. Declará-los
+como variáveis iniciais (`--var` ou configuração), marcações `--secret`,
+atribuições de `[Options]` ou capturas gera erro **2** antes de qualquer envio
+no escopo afetado: a suíte para configuração inicial ou o arquivo para
+atribuições/capturas, mesmo em um step posterior. A suíte pode seguir para os
+outros arquivos, salvo com `--fail-fast`.
+
+Se não for possível calcular um caminho relativo (por exemplo, entre unidades
+diferentes no Windows), `getFilename` continua disponível. Um step que interpole
+`getFilepath` falha com erro de renderização **2** localizado antes de enviar a
+requisição, inclusive quando a referência estiver em um esperado ou filtro
+dinâmico de assertion/captura. Não há substituição por um caminho absoluto, e
+envios de steps anteriores não são desfeitos.
+
+Esta extensão não lê arquivos, não gera identificadores por execução e não
+garante unicidade entre caminhos que só diferem na extensão. Não é parte do
+subconjunto compartilhado com Hurl; veja a [matriz](compatibility.md#identificadores-do-cenario-httpgo).
 
 <a id="funcoes-embutidas"></a>
 

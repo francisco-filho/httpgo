@@ -324,6 +324,24 @@ entra como string. Os nomes são reservados: `--var newDate=...`, captura ou
 [funções embutidas](docs/subset.md#funcoes-embutidas) e o
 [cenário versionado](testdata/scenarios/scenario_functions_generated.httpgo).
 
+### Identificadores do cenário (extensão HTTPGo)
+
+Use `{{getFilename}}` e `{{getFilepath}}` sem `--var` para identificar os steps
+pelo nome do arquivo e pelo caminho relativo ao diretório corrente da CLI. Ambos
+são strings, sem a última extensão, e permanecem iguais durante o cenário.
+
+Copie o [cenário de exemplo](testdata/scenarios/scenario_file_metadata.httpgo)
+para `tests/clientes/criar.httpgo` e `tests/pedidos/criar.httpgo`. Com o dummy
+rodando, execute da raiz do projeto:
+
+```sh
+httpgo test tests/
+```
+
+Os dois arquivos enviam `X-Cenario: criar`; `X-Cenario-Caminho` distingue
+`tests/clientes/criar` de `tests/pedidos/criar`. Consulte as
+[regras de interpolação, reserva e erros](docs/subset.md#identificadores-do-cenario).
+
 ### Valores próprios no cenário
 
 `[Options]` permite atribuir literais antes da própria URL, headers e body:
@@ -706,8 +724,10 @@ explícito **2**, com localização, e impedem execução parcial do arquivo por
 estático. A [referência do subconjunto](docs/subset.md), as
 [diferenças em relação ao Hurl](docs/subset.md#diferenças-em-relação-ao-hurl) e a
 [matriz de compatibilidade](docs/compatibility.md) são a fonte dos limites.
-A matriz fixa **Hurl 8.0.0** e classifica evidências por cenário; aceitar o parsing
-não comprova equivalência de execução, transporte, segredos ou CLI.
+A matriz classifica evidências por cenário. O gate aceita versões estáveis do
+**Hurl 8.x.x**, mas só a execução do corpus confirma o comportamento da versão
+instalada. Aceitar o parsing não comprova equivalência de execução, transporte,
+segredos ou CLI.
 
 Para comparar os conceitos com a documentação pública do Hurl, consulte
 [templates e fontes de variáveis](https://hurl.dev/docs/templates.html),
@@ -734,7 +754,7 @@ inválidos e não suportados.
 ## Documentação e desenvolvimento
 
 - [Subconjunto, sintaxe, execução e segurança](docs/subset.md)
-- [Compatibilidade diferencial com Hurl 8.0.0](docs/compatibility.md)
+- [Compatibilidade diferencial com Hurl 8.x.x](docs/compatibility.md)
 - [Arquitetura e ciclo de vida](docs/architecture.md)
 - [Servidor dummy para desenvolvimento](docs/dev-server.md)
 - [Relatório JUnit e CI](docs/junit.md) e [HTML offline](docs/html.md)
@@ -752,7 +772,8 @@ make build
 ```
 
 A suíte padrão usa servidores locais `httptest`, não depende do dummy nem de APIs
-externas. O diferencial Hurl é um gate separado com versão fixada, descrito na
+externas. O diferencial é um gate separado e requer Hurl 8.x.x estável no `PATH`.
+Veja a
 [matriz e seus pré-requisitos](docs/compatibility.md#escopo-da-evidência).
 Build cruzado não comprova execução nativa; esta documentação não anuncia
 artefatos de release nem homologação em todas as plataformas.

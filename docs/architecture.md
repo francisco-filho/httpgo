@@ -1289,8 +1289,8 @@ Falha de escrita/short write continua prioritária, sem próximo envio/reimpress
 ou resumo no writer que falhou; contagens/resultados anteriores são preservados.
 
 Ajuda e exemplo `testdata/scenarios/scenario_assert_header_matches.httpgo` são exercitados pelo binário.
-O harness diferencial existente usa `response_headers`, Hurl 8.0.0 obrigatório e
-30 pares novos, sem modificar observações anteriores. Ver
+O harness diferencial usou `response_headers` e Hurl 8.0.0 para os 30 pares
+novos desta entrega, sem modificar observações anteriores. Ver
 [matriz](compatibility.md#regex-de-headers--us-24--issue-46) e
 [evidência](validation.md#us-24--issue-46--história-0024).
 Repetição/lista, interpolação, gramática e códigos permanecem diferenças explícitas.
@@ -1624,7 +1624,7 @@ produção; enquanto HTTP está pendente, a última atualização fica visível.
   stdout comprova o primeiro resultado já visível enquanto o servidor mantém a
   segunda requisição bloqueada, em sucesso, divergência e body incompleto.
 - `tests/e2e/compatibility_test.go`: alvo explícito com tag `compatibility`, Hurl
-  8.0.0 exigido e 100 pares/observações versionados, incluindo bytes/métodos/headers
+  8.x.x estável exigido e pares/observações versionados, incluindo bytes/métodos/headers
   efetivamente recebidos no corpus US-02 e variáveis fornecidas às duas ferramentas
   sem editar cenários nos corpora US-03/US-04 (com RequestURI para verificar encoding).
   `variables_body` muda intencionalmente de rejeição para sucesso; seis novos pares

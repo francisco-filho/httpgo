@@ -16,15 +16,15 @@ type filterOperand struct {
 	references []template.Reference
 }
 
-// HasProtectedReference inspects validated provenance without resolving operands.
-// It lets presentation conceal pending secret captures without evaluating them.
-func (p Path) HasProtectedReference(protected func(string) bool) bool {
+// HasReference inspects validated template references without resolving operands
+// or treating static filter literals as templates.
+func (p Path) HasReference(match func(string) bool) bool {
 	for _, s := range p.steps {
 		if s.filter == nil || s.filter.operand == nil {
 			continue
 		}
 		for _, ref := range s.filter.operand.references {
-			if protected(ref.Name) {
+			if match(ref.Name) {
 				return true
 			}
 		}

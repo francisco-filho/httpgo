@@ -21,6 +21,25 @@ func ReservedFunction(name string) bool {
 // rule shared by CLI declarations, configuration and capture batches.
 const ReservedDetail = "nome reservado para função embutida (newDate, newUuid)"
 
+const (
+	FileName            = "getFilename"
+	FilePath            = "getFilepath"
+	fileReservedDetail  = "nome reservado para metadados do cenário (getFilename, getFilepath)"
+	FilepathUnavailable = "getFilepath indisponível: não foi possível obter o caminho relativo ao diretório corrente"
+)
+
+// ReservedNameDetail returns a value-free diagnostic for an exact built-in name.
+func ReservedNameDetail(name string) string {
+	switch {
+	case ReservedFunction(name):
+		return ReservedDetail
+	case name == FileName || name == FilePath:
+		return fileReservedDetail
+	default:
+		return ""
+	}
+}
+
 // functionValue produces a fresh value for every occurrence; nothing is cached.
 func (c *Context) functionValue(name string) (string, bool, error) {
 	switch name {

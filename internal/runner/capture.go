@@ -116,7 +116,7 @@ func captureBatchFailure(session template.Session, declarations []parser.Capture
 			declaration = declarations[reserved.Index]
 			pos = declaration.Position
 		}
-		return captureFailure(session, declaration, pos, template.ReservedDetail)
+		return captureFailure(session, declaration, pos, reserved.Error())
 	}
 	return captureFailure(session, declaration, pos, "não foi possível publicar captura; verifique os valores e nomes inválidos, repetidos ou em conflito ancestral/descendente")
 }

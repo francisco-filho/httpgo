@@ -1,4 +1,17 @@
-# Validação — US-01 a US-17, US-20 a US-45
+# Validação — US-01 a US-17, US-20 a US-45, US-47
+
+## US-47 — issue #102 / história 0047
+
+A suíte diferencial passou com **483 pares**, usando **Hurl 8.0.1** em Linux
+amd64, sem `-update` ou alteração do corpus. O gate aceita Hurl **8.x.x**
+estável e registra a versão executada. Isso não declara equivalência em versões
+que ainda não executaram o corpus. `getFilename` e `getFilepath` são extensões
+HTTPGo, verificadas pelos testes próprios em `internal` e por `tests/e2e` com
+processo real e `httptest`, não pelo corpus compartilhado.
+
+A ausência de caminho relativo foi exercitada com metadados controlados em
+Linux. O teste Windows de volumes distintos foi compilado para Windows amd64;
+não foi executado nativamente.
 
 ## US-45 — issue #98 / história 0045
 

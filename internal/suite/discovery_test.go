@@ -7,7 +7,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -45,10 +44,16 @@ func TestDiscoverNormalizedUniqueOrder(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := []File{{a, displayName(cwd, a)}, {c, displayName(cwd, c)}, {b, displayName(cwd, b)}}
 		// Lexicographic names, not argument order or traversal order.
-		if !reflect.DeepEqual(files, want) {
-			t.Fatalf("files=%v want=%v", files, want)
+		wantPaths := []string{a, c, b}
+		if len(files) != len(wantPaths) {
+			t.Fatalf("files=%v want paths=%v", files, wantPaths)
+		}
+		for i, path := range wantPaths {
+			name, err := filepath.Rel(cwd, path)
+			if err != nil || files[i].Path != path || files[i].Name != filepath.ToSlash(name) {
+				t.Fatalf("files[%d]=%+v want path=%q name=%q err=%v", i, files[i], path, name, err)
+			}
 		}
 	}
 }
@@ -191,7 +196,7 @@ func TestLoadFailureNeverExecutesPartialScenario(t *testing.T) {
 			case "parse":
 				file.Reader = strings.NewReader("GET http://example.test\nHEAD http://example.test")
 			}
-			result, err := s.RunFile(ctx, File{path, "input.hurl"}, runner.Options{})
+			result, err := s.RunFile(ctx, File{Path: path, Name: "input.hurl"}, runner.Options{})
 			if err == nil || e.calls != 0 || len(result.Entries) != 0 || mode != "open" && !file.closed {
 				t.Fatalf("result=%+v err=%v calls=%d closed=%v", result, err, e.calls, file.closed)
 			}

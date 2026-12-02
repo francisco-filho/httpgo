@@ -1,11 +1,27 @@
-# Matriz de compatibilidade — US-01 a US-17, US-20 a US-36, US-38, US-41 a US-45
+# Matriz de compatibilidade — US-01 a US-17, US-20 a US-36, US-38, US-41 a US-45, US-47
+
+O gate `make compatibility` aceita versões estáveis do **Hurl 8.x.x**. Os
+**483 pares** foram reexecutados com **Hurl 8.0.1** sem alteração das
+observações versionadas. As seções históricas mantêm a versão usada para colher
+cada evidência. A versão aceita precisa passar as mesmas comparações; a série
+8.x.x não é, por si só, garantia de equivalência.
+
+<a id="identificadores-do-cenario-httpgo"></a>
+
+## Identificadores do cenário — extensão HTTPGo (US-47 / issue #102)
+
+`{{getFilename}}` e `{{getFilepath}}` são identificadores estáveis por arquivo,
+sem relação com as funções geradoras `{{newDate}}` e `{{newUuid}}`. HTTPGo os
+fornece sem configuração inicial. Não fazem parte do subconjunto compartilhado
+com Hurl nem do corpus diferencial. Consulte o
+[contrato e exemplo](subset.md#identificadores-do-cenario).
 
 ## Funções embutidas — US-45 / issue #98
 
 `{{newDate}}` e `{{newUuid}}` sem argumentos são aceitos nos mesmos contextos das
-variáveis e resolvidos a cada ocorrência em ambos os executáveis. Hurl **8.0.0** é
-a referência observável; não há equivalência de formato de data nem de valor
-gerado. Nomes reservados e validação final de URL/headers são contrato HTTPGo.
+variáveis e resolvidos a cada ocorrência em ambos os executáveis. A evidência
+original foi colhida com Hurl **8.0.0**; não há equivalência de formato de data
+nem de valor gerado. Nomes reservados e validação final de URL/headers são contrato HTTPGo.
 
 | Par | Observação |
 |---|---|
@@ -29,8 +45,8 @@ descreve literais, escopo e flags. Configuração YAML hierárquica e interpola�
 externa continuam extensões explícitas HTTPGo, não parte de Hurl.
 
 **Adição de contrato ao corpus:** seis pares `option_variables_*` foram
-acrescentados, sem regenerar pares anteriores. Hurl **8.0.0** é a referência
-observável; cada executável usa servidor/estado de sequência reiniciado.
+acrescentados, sem regenerar pares anteriores. A evidência original foi colhida
+com Hurl **8.0.0**; cada executável usa servidor/estado de sequência reiniciado.
 
 | Par | Observação |
 |---|---|
@@ -74,7 +90,7 @@ muda a linguagem, ordem transacional, políticas de redirects/polling ou código
 0/1/2. YAML hierárquico/interpolação externa continuam extensões HTTPGo.
 
 O corpus `testdata/compatibility/` permanece inalterado: nenhuma observação foi
-regenerada para acomodar apresentação. O gate Hurl **8.0.0** verifica a execução
+regenerada para acomodar apresentação. O gate Hurl verifica a execução
 compartilhada; TTY, pipes, proteção, limite, escrita e opção de diagnóstico são
 verificados separadamente nos testes HTTPGo, sem inferir equivalência de CLI ou
 detecção universal de segredos. [Contrato](subset.md#progresso-verboso--us-42--issue-90),
@@ -218,7 +234,7 @@ de retry em categoria 1, nunca 2, não mudou. Corpus sintético local não homol
 suíte real ou cenários do Borapedir. YAML hierárquico/interpolação externa seguem
 **extensões HTTPGo**.
 
-Reprodução: Hurl 8.0.0 no PATH e `make compatibility`, ou
+Reprodução: Hurl 8.x.x estável no PATH e `make compatibility`, ou
 `go test -tags compatibility ./tests/e2e -run '^TestCompatibility/renewal_' -count=1 -v`.
 [Contrato](subset.md#renovação-transacional-de-capturas--us-34--issue-70),
 [arquitetura](architecture.md#renovação-transacional-de-capturas--us-34--issue-70),
@@ -298,7 +314,7 @@ local não equivale à homologação da suíte real.
 [Subconjunto](subset.md#captura-de-contagem--us-33--issue-66),
 [arquitetura](architecture.md#captura-de-contagem--us-33--issue-66),
 [validação](validation.md#us-33--issue-66--história-0033).
-Reprodução: Hurl 8.0.0 no PATH e `make compatibility`, ou apenas os novos pares
+Reprodução: Hurl 8.x.x estável no PATH e `make compatibility`, ou apenas os novos pares
 com `go test -tags compatibility ./tests/e2e -run '^TestCompatibility/capture_count_' -count=1 -v`.
 
 ## Desigualdade JSON — US-32 / issue #64
@@ -386,7 +402,7 @@ divergência 1; escrita 2 prevalece. Segredos/derivados, planos e coleções sã
 verificados em testes HTTPGo de resultados/callbacks/streams, sem produzir
 artefatos de credenciais ou coleções sensíveis.
 
-Reprodução: Hurl 8.0.0 no PATH, `make compatibility`, ou
+Reprodução: Hurl 8.x.x estável no PATH, `make compatibility`, ou
 `go test -tags compatibility ./tests/e2e -run '^TestCompatibility/dynamic_filter_' -count=1 -v`.
 [Subconjunto](subset.md#operandos-dinâmicos--us-31--issue-62),
 [arquitetura](architecture.md#operandos-dinâmicos--us-31--issue-62) e
@@ -433,7 +449,7 @@ novos tipos, negação genérica ou aplicação por item. Consultas/filtros disp
 têm estrutura estática; operandos seguem o opt-in US-31 acima. O corpus é
 sintético e não homologa a suíte real.
 
-Reprodução: com Hurl 8.0.0 no PATH, `make compatibility` (sem `-update`), ou
+Reprodução: com Hurl 8.x.x estável no PATH, `make compatibility` (sem `-update`), ou
 `go test -tags compatibility ./tests/e2e -run '^TestCompatibility/types_' -count=1 -v`.
 Veja [subconjunto](subset.md#tipos-e-valores-vazios-json--us-29--issue-58) e
 [validação executada](validation.md#us-29--issue-58--história-0029).
@@ -1005,7 +1021,7 @@ segredo e falhas precoces. Fixtures positivas/negativas em `testdata/config` e
 cenário `scenario_process_profile.hurl`. Os **116 pares existentes** de
 `testdata/compatibility/` permanecem inalterados: sem regenerar observações,
 passar YAML/flags próprias ao Hurl ou copiar/adaptar fontes Hurl. O diferencial
-continua exigindo **Hurl 8.0.0**, sem skip.
+foi executado com **Hurl 8.0.0** nesta entrega, sem skip.
 
 ## Extensão US-43 — fonte local explícita (issue #93)
 
@@ -1027,7 +1043,7 @@ permanecem intactos. Não altera o processo, serializadores ou mascaramento.
 HTTP/binário reais, strings, precedência, literais, relatórios e códigos 0/1/2.
 Fixtures `.env`/YAML ficam fora do corpus diferencial. Não se fornece
 `--env-file` ao Hurl; nenhum par/observação de `testdata/compatibility/` foi
-alterado ou regenerado. O gate continua exigindo Hurl **8.0.0**, sem skip.
+alterado ou regenerado. O gate desta entrega foi executado com Hurl **8.0.0**, sem skip.
 
 ## Extensão US-12 — ambientes nomeados (issue #29)
 
@@ -1159,8 +1175,9 @@ como extensão HTTPGo separada, sem mudar o diferencial do modo bytes.
 
 ## Escopo da evidência
 
-Referência fixada: **Hurl 8.0.0**. O diferencial executa o binário, não importa nem
-lê seu código-fonte. `testdata/compatibility/` é contrato versionado: cada `.hurl`
+Série aceita: **Hurl 8.x.x** estável. O diferencial registra a versão real e
+executa o binário, sem importar nem ler seu código-fonte.
+`testdata/compatibility/` é contrato versionado: cada `.hurl`
 tem um `.json` com classificação, exit code e paths observados em cada ferramenta.
 Os pares novos da US-02 também registram método, bytes do body, `Content-Type` e
 `X-Probe` recebidos pelo servidor para cada entrada e cada redirect.
@@ -1172,8 +1189,8 @@ make compatibility
 go test -tags compatibility ./tests/e2e -run '^TestCompatibility$' -count=1 -args -update
 ```
 
-Ausência de Hurl ou versão diferente de 8.0.0 causa **falha**, não skip. O alvo
-não baixa ou instala Hurl automaticamente. O teste substitui a origem absoluta
+Ausência de Hurl, versão fora da série 8.x.x ou pré-release causa **falha**, não
+skip. O alvo não baixa ou instala Hurl automaticamente. O teste substitui a origem absoluta
 `http://example.invalid` por um httptest.Server local em cópia temporária. Isso
 é adaptação do harness para os pares estáticos US-01/US-02. Os pares US-03 usam
 placeholders no cenário original e o campo `variables` no JSON de referência:
@@ -1446,10 +1463,10 @@ e restrição de redirects estão detalhados em `subset.md`.
 
 ## Ambiente usado
 
-A execução local usou Hurl 8.0.0 com libcurl 8.18.0. O binário da sandbox emite um
-aviso de versionamento de libcurl em stderr ao iniciar; o harness não o confunde
-com falha de HTTP ou altera os resultados para escondê-lo. A matriz acima passou
-contra esse binário. Evidências Linux por história em `validation.md`. Conforme o
+A revalidação da US-47 usou Hurl 8.0.1 com libcurl 8.18.0; as evidências
+históricas mantêm as versões originais. O aviso local de versionamento de libcurl
+em stderr não alterou as comparações. Evidências Linux por história em
+`validation.md`. Conforme o
 plano v4, seção 7, builds cruzados e runtime macOS/Windows ficam opcionais nesta
 história, para validação final de portabilidade/release; não bloqueiam seu gate.
 Nenhuma execução nativa nessas plataformas foi declarada.

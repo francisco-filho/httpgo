@@ -15,10 +15,14 @@ import (
 
 	"capimgrosso.com/httpgo/internal/parser"
 	"capimgrosso.com/httpgo/internal/runner"
+	"capimgrosso.com/httpgo/internal/template"
 )
 
-// File separates the operational absolute path from its normalized display name.
-type File struct{ Path, Name string }
+// File separates the operational path, display name and interpolation metadata.
+type File struct {
+	Path, Name string
+	metadata   template.FileMetadata
+}
 
 type scenarioFile interface {
 	io.ReadCloser
@@ -69,12 +73,18 @@ type Error struct {
 func (e *Error) Error() string { return fmt.Sprintf("%q: %s", e.File, e.Detail) }
 func (e *Error) Unwrap() error { return e.cause }
 
-func displayName(cwd, absolute string) string {
+func describeFile(cwd, absolute string) File {
+	ext := filepath.Ext(absolute)
+	file := File{Path: absolute, metadata: template.FileMetadata{Filename: strings.TrimSuffix(filepath.Base(absolute), ext)}}
 	relative, err := filepath.Rel(cwd, absolute)
 	if err != nil {
-		relative = absolute
+		file.Name = filepath.ToSlash(absolute)
+		return file
 	}
-	return filepath.ToSlash(relative)
+	file.Name = filepath.ToSlash(relative)
+	file.metadata.Filepath = strings.TrimSuffix(file.Name, ext)
+	file.metadata.HasFilepath = true
+	return file
 }
 
 // checkExplicit inspects uncleaned components too: link/../file still crosses a
@@ -135,7 +145,7 @@ func (s *Suite) Discover(ctx context.Context, paths []string) (plan []File, disc
 			return nil, err
 		}
 		if before == len(candidates) {
-			return nil, &Error{File: displayName(cwd, absolute), Detail: "diretório sem arquivos .httpgo ou .hurl elegíveis"}
+			return nil, &Error{File: describeFile(cwd, absolute).Name, Detail: "diretório sem arquivos .httpgo ou .hurl elegíveis"}
 		}
 	}
 	sort.Slice(candidates, func(i, j int) bool { return candidates[i].Name < candidates[j].Name })
@@ -163,7 +173,8 @@ func (s *Suite) Discover(ctx context.Context, paths []string) (plan []File, disc
 }
 
 func (s *Suite) discover(ctx context.Context, cwd, path string, explicit bool, files *[]candidate) error {
-	name := displayName(cwd, path)
+	file := describeFile(cwd, path)
+	name := file.Name
 	if err := ctx.Err(); err != nil {
 		return &Error{File: name, Detail: "descoberta cancelada", cause: err}
 	}
@@ -199,7 +210,7 @@ func (s *Suite) discover(ctx context.Context, cwd, path string, explicit bool, f
 	if err := input.Close(); err != nil {
 		return &Error{File: name, Detail: "não foi possível fechar o arquivo", cause: err}
 	}
-	*files = append(*files, candidate{File{path, name}, info})
+	*files = append(*files, candidate{file, info})
 	return nil
 }
 
@@ -219,6 +230,7 @@ func (s *Suite) runFile(ctx context.Context, file File, options runner.Options, 
 			return runner.Result{Summary: runner.Summary{Total: len(scenario.Entries), NotStarted: len(scenario.Entries)}, ReportErr: err, ErrorPosition: parser.Position{File: s.protect(file.Name)}}, nil
 		}
 	}
+	options.File = file.metadata
 	result := s.runner.RunWithOptions(ctx, scenario, options)
 	result.ErrorPosition.File = s.protect(result.ErrorPosition.File)
 	// Keep typed safe diagnostics/cause inspection while protecting Error() at

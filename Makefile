@@ -22,9 +22,9 @@ test:
 e2e:
 	go test ./tests/e2e -count=1
 
-# Explicit dependency on Hurl 8.0.0; missing/wrong version fails the test.
+# Requires stable Hurl 8.x.x; missing/wrong version fails the test.
 compatibility:
-	go test -tags compatibility ./tests/e2e -run '^TestCompatibility$$' -count=1 -v
+	go test -tags compatibility ./tests/e2e -run '^(TestSupportedHurlVersion|TestCompatibility)$$' -count=1 -v
 
 # Build evidence only, not evidence of native execution or release artifacts.
 portable:

@@ -101,6 +101,7 @@ type Context struct {
 	secrets   map[string]bool
 	protected []string
 	now       func() time.Time
+	file      FileMetadata
 }
 
 func New(assignments, secrets []string) (*Context, error) {
@@ -117,8 +118,8 @@ func NewWithClock(assignments, secrets []string, now func() time.Time) (*Context
 		if !ValidName(name) {
 			return nil, fmt.Errorf("nome inválido em --secret")
 		}
-		if ReservedFunction(name) {
-			return nil, fmt.Errorf("--secret: %s", ReservedDetail)
+		if detail := ReservedNameDetail(name); detail != "" {
+			return nil, fmt.Errorf("--secret: %s", detail)
 		}
 		c.secrets[name] = true
 	}
@@ -130,8 +131,8 @@ func NewWithClock(assignments, secrets []string, now func() time.Time) (*Context
 		if !ValidName(name) {
 			return nil, fmt.Errorf("nome inválido em --var")
 		}
-		if ReservedFunction(name) {
-			return nil, fmt.Errorf("--var: %s", ReservedDetail)
+		if detail := ReservedNameDetail(name); detail != "" {
+			return nil, fmt.Errorf("--var: %s", detail)
 		}
 		for existing := range c.values {
 			if NamesConflict(name, existing) {
@@ -143,6 +144,34 @@ func NewWithClock(assignments, secrets []string, now func() time.Time) (*Context
 	return c, nil
 }
 
+// resolve treats built-ins as strings even when their spelling is valid JSON.
+func (c *Context) resolve(ref Reference) (variable, *Error) {
+	if v, ok := c.lookup(ref.Name); ok {
+		return v, nil
+	}
+	var text string
+	switch ref.Name {
+	case FileName:
+		text = c.file.Filename
+	case FilePath:
+		if !c.file.HasFilepath {
+			return variable{}, &Error{ref.Start, FilepathUnavailable}
+		}
+		text = c.file.Filepath
+	default:
+		generated, isFunction, err := c.functionValue(ref.Name)
+		if err != nil {
+			return variable{}, &Error{ref.Start, "não foi possível gerar valor da função embutida"}
+		}
+		if !isFunction {
+			return variable{}, &Error{ref.Start, "variável ausente; forneça seu valor com --var"}
+		}
+		text = generated
+	}
+	raw, _ := json.Marshal(text)
+	return variable{raw: raw, text: text, original: text}, nil
+}
+
 func (c *Context) Render(source string) (Text, error) {
 	refs, err := Parse(source)
 	if err != nil {
@@ -151,16 +180,9 @@ func (c *Context) Render(source string) (Text, error) {
 	var value, display strings.Builder
 	last := 0
 	for _, ref := range refs {
-		text, ok := c.lookup(ref.Name)
-		if !ok {
-			generated, isFunction, err := c.functionValue(ref.Name)
-			if err != nil {
-				return Text{}, &Error{ref.Start, "não foi possível gerar valor da função embutida"}
-			}
-			if !isFunction {
-				return Text{}, &Error{ref.Start, "variável ausente; forneça seu valor com --var"}
-			}
-			text = variable{text: generated, original: generated}
+		text, failure := c.resolve(ref)
+		if failure != nil {
+			return Text{}, failure
 		}
 		if text.composite {
 			return Text{}, &Error{ref.Start, "array ou objeto exige posição de valor JSON completo"}

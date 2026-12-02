@@ -151,8 +151,8 @@ type cancelJSONRenderer struct {
 	cancel context.CancelFunc
 }
 
-func (r cancelJSONRenderer) NewSession() template.Session {
-	return cancelJSONRenderer{r.Context.NewSession().(*template.Context), r.cancel}
+func (r cancelJSONRenderer) NewFileSession(file template.FileMetadata) template.Session {
+	return cancelJSONRenderer{r.Context.NewFileSession(file).(*template.Context), r.cancel}
 }
 func (r cancelJSONRenderer) RenderJSON(source []byte) ([]byte, error) {
 	r.cancel()
