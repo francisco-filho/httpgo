@@ -1,10 +1,21 @@
-# Matriz de compatibilidade — US-01 a US-17, US-20 a US-36, US-38, US-41 a US-45, US-47
+# Matriz de compatibilidade — US-01 a US-17, US-20 a US-36, US-38, US-41 a US-45, US-47 a US-48
 
 O gate `make compatibility` aceita versões estáveis do **Hurl 8.x.x**. Os
 **483 pares** foram reexecutados com **Hurl 8.0.1** sem alteração das
 observações versionadas. As seções históricas mantêm a versão usada para colher
 cada evidência. A versão aceita precisa passar as mesmas comparações; a série
 8.x.x não é, por si só, garantia de equivalência.
+
+<a id="metadados-da-execucao-httpgo"></a>
+
+## Metadados da execução do cenário — extensão HTTPGo (US-48 / issue #104)
+
+`{{getExecutionDate}}` e `{{getExecutionId}}` fornecem o horário de início e um
+UUID v4 estáveis por execução de arquivo, inclusive durante polling. Os nomes
+são reservados no HTTPGo. Esses placeholders não fazem parte do subconjunto
+compartilhado com Hurl nem do corpus diferencial. Não alteram o comportamento
+por ocorrência de `{{newDate}}` e `{{newUuid}}`. Consulte o
+[contrato e exemplo](subset.md#metadados-da-execucao).
 
 <a id="identificadores-do-cenario-httpgo"></a>
 

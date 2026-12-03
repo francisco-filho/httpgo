@@ -144,10 +144,18 @@ func New(executor HTTPExecutor, report func(EntryResult) error) *Runner {
 }
 
 func NewWithRenderer(executor HTTPExecutor, renderer Renderer, report func(EntryResult) error) *Runner {
+	return NewWithClock(executor, renderer, report, time.Now)
+}
+
+// NewWithClock injects the clock for execution starts and entry durations.
+func NewWithClock(executor HTTPExecutor, renderer Renderer, report func(EntryResult) error, now func() time.Time) *Runner {
 	if renderer == nil {
 		renderer, _ = template.New(nil, nil)
 	}
-	return &Runner{executor: executor, renderer: renderer, report: report, readFile: readPayload, openUpload: openUpload, wait: waitInterval, now: time.Now}
+	if now == nil {
+		now = time.Now
+	}
+	return &Runner{executor: executor, renderer: renderer, report: report, readFile: readPayload, openUpload: openUpload, wait: waitInterval, now: now}
 }
 
 // Options applies to one execution only. The zero value preserves external bytes.

@@ -46,9 +46,19 @@ func reservedDeclaration(scenario parser.Scenario) *RenderError {
 
 func (r *Runner) RunWithOptions(ctx context.Context, scenario parser.Scenario, options Options) Result {
 	result := Result{Summary: Summary{Total: len(scenario.Entries), NotStarted: len(scenario.Entries)}}
-	session := r.renderer.NewFileSession(options.File)
+	failure := reservedDeclaration(scenario)
+	file := options.File
+	if failure == nil {
+		var err error
+		file, err = file.WithExecutionStart(r.now())
+		if err != nil {
+			pos := parser.Position{File: scenario.File, Line: 1, Column: 1}
+			failure = &RenderError{Position: pos, Detail: "não foi possível gerar o identificador da execução", cause: err}
+		}
+	}
+	session := r.renderer.NewFileSession(file)
 	protectScenario(session, scenario)
-	if failure := reservedDeclaration(scenario); failure != nil {
+	if failure != nil {
 		failure.Position.File = session.Sanitize(failure.Position.File)
 		result.Err, result.ErrorPosition = failure, failure.Position
 		return result

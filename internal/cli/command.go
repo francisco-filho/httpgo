@@ -30,7 +30,7 @@ type Command struct {
 	out, err   io.Writer
 	protection *executionProtection
 	timeout    time.Duration
-	now        func() time.Time // Injected clock for built-in template functions; nil uses time.Now.
+	now        func() time.Time // Injected clock for the renderer and runner; nil uses time.Now.
 	isTerminal func(io.Writer) bool
 	compact    bool // Selected on original streams, before protection wrappers.
 	color      bool
@@ -131,7 +131,7 @@ func (c *Command) executeContext(ctx context.Context) int {
 			return err
 		}
 	}
-	execution := suite.NewWithProtection(runner.NewWithRenderer(c.executor, sessionRenderer{renderer, c.protection}, entryReporter), c.protection.sanitize)
+	execution := suite.NewWithProtection(runner.NewWithClock(c.executor, sessionRenderer{renderer, c.protection}, entryReporter, c.clock()), c.protection.sanitize)
 	files, err := execution.Discover(ctx, args.files)
 	if err != nil {
 		return c.fail(err.Error())
@@ -470,12 +470,17 @@ persistem. --render-files e --render-asserts continuam opt-ins independentes.
 Não há seção global [Variables] nem query de assertion variable.
 
 Funções embutidas {{newDate}} (data/hora local RFC 3339) e {{newUuid}} (UUID v4)
-geram valor novo a cada ocorrência, sem cache. Os nomes são reservados: declará-los
+são avaliadas a cada ocorrência, sem cache. Os nomes são reservados: declará-los
 como variável ou captura é erro 2 antes de qualquer envio.
 
 Extensão HTTPGo: {{getFilename}} e {{getFilepath}} retornam o nome e o caminho
 relativo ao diretório corrente, sem a última extensão. São strings reservadas,
 estáveis por cenário. Usar {{getFilepath}} sem caminho relativo é erro 2.
+
+Extensão HTTPGo: {{getExecutionDate}} (início local em RFC 3339, sem frações) e
+{{getExecutionId}} (UUID v4) são strings reservadas, estáveis entre steps e
+polling. São definidos uma vez por execução de arquivo, após a validação e antes
+do primeiro step, não a cada ocorrência. Redefinir esses nomes é erro 2.
 
 Documentação: README.md e docs/subset.md em
   https://github.com/francisco-filho/httpgo

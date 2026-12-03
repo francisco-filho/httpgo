@@ -1,4 +1,56 @@
-# Subconjunto suportado e extensões — US-01 a US-17, US-20 a US-36, US-38, US-41 a US-45, US-47
+# Subconjunto suportado e extensões — US-01 a US-17, US-20 a US-36, US-38, US-41 a US-45, US-47 a US-48
+
+<a id="metadados-da-execucao"></a>
+
+## Metadados da execução do cenário — extensão HTTPGo (US-48 / issue #104)
+
+| Placeholder | Valor por execução de arquivo |
+|---|---|
+| `{{getExecutionDate}}` | Início em RFC 3339, com precisão de segundos (sem frações) e fuso da máquina, por exemplo `2026-11-30T09:34:56-03:00`. |
+| `{{getExecutionId}}` | UUID v4 aleatório em formato canônico minúsculo, independente do horário, nome e caminho do arquivo. |
+
+O início é registrado uma vez, após a leitura e validação do cenário e antes de
+preparar o primeiro step. Não corresponde ao início da suíte nem ao primeiro
+uso do placeholder. Os dois valores são imutáveis entre steps e tentativas de
+polling. Cada arquivo e cada reexecução registram o próprio início e geram um
+novo UUID. Execuções no mesmo segundo podem ter o mesmo horário; o UUID permite
+distingui-las, sem garantia absoluta contra colisões.
+
+```hurl
+GET http://localhost:8080/health
+X-Inicio-Cenario: {{getExecutionDate}}
+X-Execucao-Cenario: {{getExecutionId}}
+HTTP 200
+
+GET http://localhost:8080/health
+X-Inicio-Cenario: {{getExecutionDate}}
+X-Execucao-Cenario: {{getExecutionId}}
+HTTP 200
+```
+
+Com um servidor que responda `200` em `/health`, rode
+`httpgo test testdata/scenarios/scenario_execution_metadata.httpgo` para enviar
+os dois requests do [cenário versionado](../testdata/scenarios/scenario_execution_metadata.httpgo).
+Ambos enviam os mesmos valores nos headers e a CLI retorna **0**. Para comparar
+execuções, copie o exemplo para dois arquivos em `tests/` e rode `httpgo test tests/`.
+
+Os placeholders são sempre strings e seguem os contextos de interpolação
+existentes: URLs, valores de headers, JSON inline, campos textuais de multipart,
+corpos JSON externos com `--render-files` e operandos suportados de
+assertions/capturas com `--render-asserts`. Um valor JSON completo não precisa
+de aspas: `{"inicio":{{getExecutionDate}},"id":{{getExecutionId}}}` envia duas
+strings. Sem as flags, as regras de literalidade ou rejeição não mudam.
+
+Os nomes exatos `getExecutionDate` e `getExecutionId` são reservados, inclusive
+para `--secret`. Variáveis iniciais (`--var` ou configuração) com esses nomes
+causam erro **2** antes de qualquer envio da suíte. Atribuições de `[Options]`
+ou capturas com esses nomes causam erro **2** antes de qualquer envio do arquivo,
+mesmo se declaradas num step tardio. Sem `--fail-fast`, a suíte pode seguir com
+os outros arquivos.
+
+Não há horário ou identificador global da suíte, formato ou fuso configurável.
+`{{newDate}}` e `{{newUuid}}` continuam sendo avaliados a cada ocorrência, não
+uma vez por execução. Veja a [matriz de compatibilidade](compatibility.md#metadados-da-execucao-httpgo).
 
 <a id="identificadores-do-cenario"></a>
 
@@ -84,8 +136,8 @@ Valem nos mesmos contextos das variáveis: URL, valores de headers, corpo JSON
 inline, arquivo JSON externo com `--render-files`, campos textuais de multipart e
 operandos de query/assertion com `--render-asserts`. Combinam com texto e com
 variáveis; o conteúdo gerado não é reinterpretado como template. Repetir a mesma
-função no arquivo produz valores diferentes, e uma nova execução produz valores
-novos.
+função no arquivo ou reexecutar o arquivo avalia a função novamente. Dois usos
+de `newDate` no mesmo segundo podem retornar o mesmo valor.
 
 Em corpo JSON a função ocupa posição de string: sem aspas
 (`"requestId":{{newUuid}}`) entra como string JSON válida; dentro de string o
@@ -116,7 +168,7 @@ httpgo test products.httpgo --var api.baseUrl=http://localhost:8080
 ```
 
 Com uma API que responda **201**, o resultado é **0**: `requestId` e `label`
-recebem UUIDs diferentes e `createdAt` a data/hora da execução. Cenário
+recebem UUIDs diferentes e `createdAt` a data/hora da avaliação de `newDate`. Cenário
 versionado e exercitado:
 [scenario_functions_generated.httpgo](../testdata/scenarios/scenario_functions_generated.httpgo).
 Um nome reservado no mesmo padrão é rejeitado em

@@ -158,6 +158,14 @@ func (c *Context) resolve(ref Reference) (variable, *Error) {
 			return variable{}, &Error{ref.Start, FilepathUnavailable}
 		}
 		text = c.file.Filepath
+	case ExecutionDate, ExecutionID:
+		if c.file.executionID == "" {
+			return variable{}, &Error{ref.Start, "metadados indisponíveis fora da execução do cenário"}
+		}
+		text = c.file.executionDate
+		if ref.Name == ExecutionID {
+			text = c.file.executionID
+		}
 	default:
 		generated, isFunction, err := c.functionValue(ref.Name)
 		if err != nil {

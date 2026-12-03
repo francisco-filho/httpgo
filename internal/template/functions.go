@@ -26,6 +26,10 @@ const (
 	FilePath            = "getFilepath"
 	fileReservedDetail  = "nome reservado para metadados do cenário (getFilename, getFilepath)"
 	FilepathUnavailable = "getFilepath indisponível: não foi possível obter o caminho relativo ao diretório corrente"
+
+	ExecutionDate           = "getExecutionDate"
+	ExecutionID             = "getExecutionId"
+	executionReservedDetail = "nome reservado para metadados da execução (getExecutionDate, getExecutionId)"
 )
 
 // ReservedNameDetail returns a value-free diagnostic for an exact built-in name.
@@ -35,6 +39,8 @@ func ReservedNameDetail(name string) string {
 		return ReservedDetail
 	case name == FileName || name == FilePath:
 		return fileReservedDetail
+	case name == ExecutionDate || name == ExecutionID:
+		return executionReservedDetail
 	default:
 		return ""
 	}
