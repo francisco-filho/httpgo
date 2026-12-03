@@ -4,13 +4,26 @@ import (
 	"encoding/json"
 	"maps"
 	"strings"
+	"time"
 )
 
-// FileMetadata carries the immutable identifiers for one scenario execution.
+// FileMetadata carries the immutable identifiers and start of a scenario execution.
 // An unavailable relative path has no absolute fallback.
 type FileMetadata struct {
-	Filename, Filepath string
-	HasFilepath        bool
+	Filename, Filepath         string
+	HasFilepath                bool
+	executionDate, executionID string
+}
+
+// WithExecutionStart initializes execution metadata on a copy of the discovered file metadata.
+func (file FileMetadata) WithExecutionStart(at time.Time) (FileMetadata, error) {
+	id, err := newUUID()
+	if err != nil {
+		return file, err
+	}
+	file.executionDate = at.Format(time.RFC3339)
+	file.executionID = id
+	return file, nil
 }
 
 // Session owns response-derived JSON values for exactly one execution.

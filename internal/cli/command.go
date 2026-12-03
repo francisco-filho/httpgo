@@ -30,7 +30,7 @@ type Command struct {
 	out, err   io.Writer
 	protection *executionProtection
 	timeout    time.Duration
-	now        func() time.Time // Injected clock for built-in template functions; nil uses time.Now.
+	now        func() time.Time // Injected clock for the renderer and runner; nil uses time.Now.
 	isTerminal func(io.Writer) bool
 	compact    bool // Selected on original streams, before protection wrappers.
 	color      bool
@@ -131,7 +131,7 @@ func (c *Command) executeContext(ctx context.Context) int {
 			return err
 		}
 	}
-	execution := suite.NewWithProtection(runner.NewWithRenderer(c.executor, sessionRenderer{renderer, c.protection}, entryReporter), c.protection.sanitize)
+	execution := suite.NewWithProtection(runner.NewWithClock(c.executor, sessionRenderer{renderer, c.protection}, entryReporter, c.clock()), c.protection.sanitize)
 	files, err := execution.Discover(ctx, args.files)
 	if err != nil {
 		return c.fail(err.Error())

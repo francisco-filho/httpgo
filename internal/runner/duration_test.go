@@ -37,13 +37,13 @@ func TestLogicalEntryDurationIncludesPreparationRetriesAndWait(t *testing.T) {
 			clockCalls := 0
 			r.now = func() time.Time {
 				clockCalls++
-				if backwards && clockCalls == 2 {
+				if backwards && clockCalls == 3 { // Execution start, then the two entry duration marks.
 					return now.Add(-time.Hour)
 				}
 				return now
 			}
 			result := r.Run(context.Background(), scenario)
-			if calls != 2 || reads != 2 || reports != 1 || clockCalls != 2 || len(result.Entries) != 1 || result.Summary.NotStarted != 1 || result.Attempts.Started != 2 {
+			if calls != 2 || reads != 2 || reports != 1 || clockCalls != 3 || len(result.Entries) != 1 || result.Summary.NotStarted != 1 || result.Attempts.Started != 2 {
 				t.Fatalf("calls=%d reads=%d reports=%d clocks=%d result=%+v", calls, reads, reports, clockCalls, result)
 			}
 		})
