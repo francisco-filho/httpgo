@@ -302,8 +302,8 @@ ou de [arquivo local explícito](docs/configuration.md#arquivo-local-explícito-
 data/hora local em RFC 3339 com precisão de segundos e UUID v4 canônico minúsculo.
 Funcionam como as variáveis em URL, headers, corpo JSON, arquivo externo com
 `--render-files`, campos textuais de multipart e operandos com `--render-asserts`.
-Cada ocorrência gera um valor novo, inclusive entre execuções; não há cache nem
-valor fixo. Uma nova execução produz outro UUID e outra data.
+Cada ocorrência avalia a função, sem cache nem valor fixo. `newDate` consulta o
+relógio a cada avaliação, por isso pode repetir o valor no mesmo segundo.
 
 ```hurl
 POST {{api.baseUrl}}/products
@@ -316,8 +316,8 @@ HTTP 201
 httpgo test products.httpgo --var api.baseUrl=http://localhost:8080
 ```
 
-A API recebe dois UUIDs diferentes e a data da execução; a resposta 201 mantém o
-resultado **0**. Em JSON, `"requestId":{{newUuid}}` também é aceito sem aspas e
+A API recebe dois UUIDs diferentes e o horário da avaliação de `newDate`; a
+resposta 201 mantém o resultado **0**. Em JSON, `"requestId":{{newUuid}}` também é aceito sem aspas e
 entra como string. Os nomes são reservados: `--var newDate=...`, captura ou
 `[Options] variable` com esses nomes é erro **2** antes de qualquer envio, e
 `newDate.x` continua uma variável comum. Valores gerados não são secretos. Veja
@@ -341,6 +341,31 @@ httpgo test tests/
 Os dois arquivos enviam `X-Cenario: criar`; `X-Cenario-Caminho` distingue
 `tests/clientes/criar` de `tests/pedidos/criar`. Consulte as
 [regras de interpolação, reserva e erros](docs/subset.md#identificadores-do-cenario).
+
+### Correlação por execução do cenário (extensão HTTPGo)
+
+Envie `X-Inicio-Cenario: {{getExecutionDate}}` e
+`X-Execucao-Cenario: {{getExecutionId}}` nos steps para correlacionar requisições
+sem definir variáveis externas. O início é registrado depois de validar o
+arquivo e antes de preparar o primeiro step, mesmo se o placeholder só aparecer
+mais tarde. É uma string RFC 3339 com o fuso local e precisão de segundos.
+
+O identificador é um UUID v4 aleatório em minúsculas. O horário e o UUID
+permanecem iguais entre steps e tentativas de polling da mesma execução. Cada
+arquivo e cada reexecução geram seu próprio UUID, mesmo se começarem no mesmo
+segundo. Diferentemente de `{{newDate}}` e `{{newUuid}}`, esses valores não são
+calculados a cada ocorrência.
+
+Com o servidor de exemplo (`make serve`) rodando, execute os dois steps do
+[cenário de correlação](testdata/scenarios/scenario_execution_metadata.httpgo):
+
+```sh
+httpgo test testdata/scenarios/scenario_execution_metadata.httpgo
+```
+
+Os nomes são reservados: redefini-los dá erro **2** antes de qualquer envio da
+suíte (variáveis iniciais) ou do arquivo (atribuições e capturas). Consulte os
+[contextos e limites da extensão](docs/subset.md#metadados-da-execucao).
 
 ### Valores próprios no cenário
 
